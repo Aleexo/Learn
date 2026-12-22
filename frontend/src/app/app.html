@@ -1,0 +1,73 @@
+﻿<header>
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 5 5 25h22Z" fill="none" stroke="currentColor" stroke-width="2" />
+      <circle cx="16" cy="5" r="4" />
+      <circle cx="5" cy="25" r="4" />
+      <circle cx="27" cy="25" r="4" /></svg
+    >Learn
+  </div>
+  <span>Mathematics</span>
+</header>
+<main>
+  <h1>Structure map</h1>
+  <p>Choose a structure to explore what it builds on and where it leads.</p>
+  <div class="layout">
+    <section aria-label="Mathematical structures">
+      <div class="key">{{ ids.length }} structures <span>↓ Read from top to bottom</span></div>
+      <div class="map">
+        <svg viewBox="0 0 100 576" preserveAspectRatio="none" aria-hidden="true">
+          @for (path of paths; track path.d) {
+            <path
+              [attr.d]="path.d"
+              [class.active]="path.from === selected() || path.to === selected()"
+            />
+          }
+        </svg>
+        @for (id of ids; track id) {
+          @let node = structures[id];
+          <button
+            [id]="id"
+            [style.left.%]="node.x"
+            [style.top.px]="node.row * 72 + 36"
+            [attr.aria-pressed]="id === selected()"
+            (click)="selected.set(id)"
+            aria-controls="details"
+          >
+            {{ node.name }}
+          </button>
+        }
+      </div>
+    </section>
+    <aside id="details" aria-labelledby="name">
+      <div class="banner">
+        <svg viewBox="0 0 180 104" aria-hidden="true">
+          <g transform="translate(90 52) rotate(-23)" stroke="currentColor" fill="none">
+            @for (angle of [0, 30, 60, 90, 120, 150]; track angle) {
+              <ellipse rx="65" ry="25" [attr.transform]="'rotate(' + angle + ')'" />
+            }
+          </g>
+        </svg>
+        <i>{{ current().symbol }}</i>
+      </div>
+      <article>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="name">{{ current().name }}</h2>
+          <p>{{ current().definition }}</p>
+          <p class="example"><strong>Example</strong>{{ current().example }}</p>
+        </div>
+        @for (group of connections(); track group.title) {
+          @if (group.items.length) {
+            <h3>{{ group.title }}</h3>
+            @for (item of group.items; track item.id) {
+              <button (click)="follow(item.id)">
+                <strong>{{ structures[item.id].name }} <span aria-hidden="true">→</span></strong>
+                {{ item.idea }}
+              </button>
+            }
+          }
+        }
+      </article>
+    </aside>
+  </div>
+</main>
